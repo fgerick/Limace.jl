@@ -47,3 +47,21 @@ The sign convention of Im(λ) is the same in both codes (spin-over at +1.003i), 
 Limace computes both equatorial symmetries at once, so it also finds the symmetric modes, e.g. −0.0453 + 1.0440i.
 
 Tested in `test/anelastic.jl`.
+
+### Case M2: magnetic, `B0 = 'G21 dipole'`, insulating, no-slip, m = 1, symm = −1
+
+Parameters: `parameters_mhd.py`. Same as case (a), plus `magnetic = 1`, Le = 0.1, Em = 1e-4.
+
+kore's background field is B₀ = ∇×∇×(h(r) P₁(cosθ) r) with h = r/6 − r³/10 (unnormalised Legendre polynomial). In Limace this is the poloidal `BasisElement` with s = h and factor √(4π/3).
+
+| kore λ | Limace λ (`Viscous(70; m=1)`, `Insulating(70; m=1)`) |
+|---|---|
+| −0.029762 + 1.011435i | −0.0297620989 + 1.0114351049i |
+| −0.071393 + 1.077166i | −0.0713926433 + 1.0771657782i |
+| −0.093395 + 0.896422i | −0.0933954118 + 0.8964221359i |
+| −0.141012 + 0.983247i | −0.1410116936 + 0.9832467151i |
+| −0.127012 + 1.102397i | −0.1270120295 + 1.1023969362i |
+
+The largest relative difference is 5e-7. N = 50 and N = 70 agree to 7e-8.
+
+Tested in `test/anelastic.jl` (N = 50).

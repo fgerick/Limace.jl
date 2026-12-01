@@ -38,6 +38,7 @@ include("forces/scalaradvection.jl")
 include("forces/buoyancy.jl")
 include("forces/bc.jl")
 include("forces/anelastic.jl")
+include("forces/anelastic_mhd.jl")
 
 # bases
 

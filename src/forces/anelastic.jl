@@ -245,7 +245,7 @@ function _anelastic_diagonal(b::TB, fss, ftt; nextra=nothing) where {TB<:Basis}
     lck = ReentrantLock()
     lmn2k_p = lmn2k_p_dict(b)
     lmn2k_t = lmn2k_t_dict(b)
-    _np = np(b)
+    _np = length(lmn2k_p)
     r, wr = _anelastic_rquad(b, nextra)
     for l in 1:lpmax(b), m in intersect(b.m, -l:l)
         for n in nrange_p_bc(b, l), n2 in nrange_p(b, l)
@@ -302,7 +302,7 @@ function anelastic_coriolis(b::TB, ρ; Ω=2.0, nextra=nothing) where {TB<:Basis}
     lck = ReentrantLock()
     lmn2k_p = lmn2k_p_dict(b)
     lmn2k_t = lmn2k_t_dict(b)
-    _np = np(b)
+    _np = length(lmn2k_p)
     r, wr = _anelastic_rquad(b, nextra)
 
     # poloidal rows, toroidal columns
