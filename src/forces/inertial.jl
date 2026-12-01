@@ -27,6 +27,8 @@ function Inertial(b::Basis, factor::T=1.0) where T
     return Inertial(b, ComplexF64(factor), mat, false)
 end
 
+islhs(::Inertial) = true
+
 function assemble!(f::Inertial; kwargs...)
     f.mat = sparse(inertial(f.basis; kwargs...))
     f.preassembled = true

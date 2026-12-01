@@ -37,6 +37,7 @@ include("forces/lorentz.jl")
 include("forces/scalaradvection.jl")
 include("forces/buoyancy.jl")
 include("forces/bc.jl")
+include("forces/anelastic.jl")
 
 # bases
 

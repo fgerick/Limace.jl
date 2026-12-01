@@ -4,6 +4,13 @@ import Base: iterate, length
 
 abstract type Forcing{T} end
 
+"""
+    islhs(f::Forcing)
+
+Whether the assembled matrix of forcing `f` belongs to the left-hand side (mass matrix) of the eigenvalue problem.
+"""
+islhs(::Forcing) = false
+
 length(f::Forcing) = 1
 iterate(f::Forcing) = (f, nothing)
 iterate(f::Forcing, ::Any) = nothing
@@ -74,7 +81,7 @@ function assemble!(problem::LimaceProblem; kwargs...)
     prematRHS = [spzeros(ComplexF64,length(bi),length(bj)) for bi in problem.bases, bj in problem.bases]
 
     for f in problem.forcings
-        if typeof(f)<:Limace.Inertial
+        if islhs(f)
             _add_to_premat!(problem, prematLHS, f)
         else
             _add_to_premat!(problem, prematRHS, f)
