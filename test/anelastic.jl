@@ -83,25 +83,36 @@ Limace.Bases.s(::Type{Basis{UniformB0,Limace.Sphere}}, V::Limace.Sphere, l, m, n
     end
 
     # kore (structure='polytrope', n = 1, r_out = 0.5), B0 = 'G21 dipole', insulating, no-slip,
-    # m = 1, symm = -1, Ek = Em = 1e-4, Le = 0.1, see stability/kore_ref_anelastic (case M2)
+    # m = 1, symm = -1, Ek = Em = 1e-4, Le = 0.1, see stability/kore_ref_anelastic (case _mhd)
+
+    # kore (structure='polytrope', n = 1, r_out = 0.78), B0 = 'G21 dipole', insulating, no-slip,
+    # m = 1, symm = -1, Ek = Em = 1e-4, Le = 0.01, see stability/kore_ref_anelastic (case _mhd_2)
     @testset "kore MHD, polytrope n=1, G21 dipole" begin
-        Ek, Em, Le = 1e-4, 1e-4, 1e-1
-        ρ = Polytrope(1.0; r_out = 0.5)
+        Ek, Em = 1e-4, 1e-4
+        r_outs = (0.5, 0.78)
+        Les =  (1e-1, 1e-2)
+        kore_refs = (
+            [-0.029762 + 1.011435im, -0.071393 + 1.077166im, -0.093395 + 0.896422im,-0.141012 + 0.983247im, -0.127012 + 1.102397im],
+            [-0.016769 + 1.002125im, -0.066234 + 1.038103im, -0.128216 + 1.024946im, -0.086669 + 0.860234im, -0.141414 + 0.896727im],
+        )
+
         u = Limace.Viscous(50; m = 1)
         b = Limace.Insulating(50; m = 1)
         B0 = BasisElement(Basis{G21Dipole,Limace.Sphere}, Poloidal, (1, 0, 0), sqrt(4π / 3)) # kore Y₁₀ = cosθ
-        forcings = [AnelasticInertial(u, ρ), Limace.Inertial(b), AnelasticCoriolis(u, ρ, 1.0),
-                    AnelasticViscousDiffusion(u, ρ, Ek), AnelasticLorentz(u, b, ρ, B0, Le^2),
-                    AnelasticInduction(b, u, ρ, B0), Limace.Diffusion(b, Em)]
-        problem = LimaceProblem([u, b], forcings)
-        Limace.assemble!(problem)
-        Limace.solve!(problem; method = :sparse, target = 1.0im, nev = 20)
-        λ = problem.sol.values
 
-        kore_ref = [-0.029762 + 1.011435im, -0.071393 + 1.077166im, -0.093395 + 0.896422im,
-                    -0.141012 + 0.983247im, -0.127012 + 1.102397im]
-        for k in kore_ref
-            @test minimum(abs.(λ .- k)) < 2e-6
+        for (r_out, kore_ref, Le) in zip(r_outs, kore_refs, Les)
+            ρ = Polytrope(1.0; r_out)
+            forcings = [AnelasticInertial(u, ρ), Limace.Inertial(b), AnelasticCoriolis(u, ρ, 1.0),
+                        AnelasticViscousDiffusion(u, ρ, Ek), AnelasticLorentz(u, b, ρ, B0, Le^2),
+                        AnelasticInduction(b, u, ρ, B0), Limace.Diffusion(b, Em)]
+            problem = LimaceProblem([u, b], forcings)
+            Limace.assemble!(problem)
+            Limace.solve!(problem; method = :sparse, target = 1.0im, nev = 20)
+            λ = problem.sol.values
+
+            for k in kore_ref
+                @test minimum(abs.(λ .- k)) < 2e-6
+            end
         end
     end
 end
